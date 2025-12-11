@@ -1,9 +1,33 @@
-import React from "react";
+import React, { useState } from "react";
+import { useAppContext } from "../context/AppContext";
+import { assets, cities } from "../assets/assets";
+import toast from "react-hot-toast";
 
 const HotelReg = () => {
+  const {setShowHotelReg,axios,getToken,setIsOwner} = useAppContext();
+  const [name,setName] = useState("")
+  const [address,setAddress] = useState("")
+  const [contact,setContact] = useState("")
+  const [city,setCity] = useState("")
+  const onSubmitHandler = async(event)=>{
+    try {
+      event.preventDefault();
+      const {data} = await axios.post(`/api/hotels/`,{name,contact,address,city},{headers:{Authorization:`Bearer ${await getToken()}`}})
+      if(data.success){
+        toast.success(data.message)
+        setIsOwner(true)
+        setShowHotelReg(false)
+      }else{
+        toast.error(data.message)
+      }
+    } catch (error) {
+      toast.error(error.message)
+    }
+  }
+
   return (
-    <div className="fixed top-0 bottom-0 left-0 right-0 z-[100] flex items-center justify-center bg-black/70">
-      <form className="flex bg-white rounded-xl max-w-4xl max-md:mx-2">
+    <div onClick={()=>setShowHotelReg(false)} className="fixed top-0 bottom-0 left-0 right-0 z-100 flex items-center justify-center bg-black/70">
+      <form onSubmit={onSubmitHandler} onClick={(e)=>e.stopPropagation()} className="flex bg-white rounded-xl max-w-4xl max-md:mx-2">
         <img
           alt="reg-image"
           className="w-1/2 rounded-xl hidden md:block"
@@ -13,7 +37,8 @@ const HotelReg = () => {
           <img
             alt="close-icon"
             className="absolute top-4 right-4 h-4 w-4 cursor-pointer"
-            src="data:image/svg+xml,%3csvg%20width='15'%20height='15'%20viewBox='0%200%2015%2015'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20d='M13%202L2%2013M2.00001%202L13%2013'%20stroke='%231F2937'%20stroke-opacity='0.7'%20stroke-width='3'%20stroke-linecap='round'%20stroke-linejoin='round'/%3e%3c/svg%3e"
+            src={assets.closeIcon}
+            onClick={()=>setShowHotelReg(false)}
           />
           <p className="text-2xl font-semibold mt-6">Register Your Hotel</p>
 
@@ -27,6 +52,8 @@ const HotelReg = () => {
               className="border border-gray-200 rounded w-full px-3 py-2.5 mt-1 outline-indigo-500 font-light"
               required
               type="text"
+              value={name}
+              onChange={(e)=>setName(e.target.value)}
             />
           </div>
 
@@ -40,6 +67,8 @@ const HotelReg = () => {
               className="border border-gray-200 rounded w-full px-3 py-2.5 mt-1 outline-indigo-500 font-light"
               required
               type="text"
+              value={contact}
+              onChange={(e)=>setContact(e.target.value)}
             />
           </div>
 
@@ -53,6 +82,8 @@ const HotelReg = () => {
               placeholder="Type here"
               className="border border-gray-200 rounded w-full px-3 py-2.5 mt-1 outline-indigo-500 font-light resize-none"
               required
+              value={address}
+              onChange={(e)=>setAddress(e.target.value)}
             ></textarea>
           </div>
 
@@ -64,12 +95,15 @@ const HotelReg = () => {
               id="city"
               className="border border-gray-200 rounded w-full px-3 py-2.5 mt-1 outline-indigo-500 font-light"
               required
+              value={city}
+              onChange={(e)=>setCity(e.target.value)}
             >
               <option value="">Select City</option>
-              <option value="Dubai">Dubai</option>
-              <option value="Singapore">Singapore</option>
-              <option value="New York">New York</option>
-              <option value="London">London</option>
+              {
+                cities.map((city)=>(
+                  <option key={city} value={city}>{city}</option>
+                ))
+              }
             </select>
           </div>
 

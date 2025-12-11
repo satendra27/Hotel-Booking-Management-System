@@ -1,12 +1,25 @@
 import React, { useState } from "react";
 import { facilityIcons, roomsDummyData } from "../assets/assets";
 import StarRating from "../Components/StarRating";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useAppContext } from "../context/AppContext";
 
 const AllRooms = () => {
+
+  const [searchParams,setSearchParams] = useSearchParams();
+  const {rooms,navigate,currency} = useAppContext();
+
+  const [openFilters,setOpenFilters] = useState(false)
+  const [selectedFilters,setSelectedFilters] = useState({
+    roomType:[],
+    priceRange:[]
+  })
+
+  const [selectedSort, setSelectedSort] = useState('')
+
   const [selectedCity, setSelectedCity] = useState("All");
   const [maxPrice, setMaxPrice] = useState(600);
-  const navigate = useNavigate()
+  
 
   // Get list of cities dynamically
   const cities = ["All", ...new Set(roomsDummyData.map((room) => room.hotel.city))];
